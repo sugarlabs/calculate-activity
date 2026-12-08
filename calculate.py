@@ -44,6 +44,16 @@ from decimal import Decimal
 from rational import Rational
 
 
+def parse_rational(text):
+    """Return a Rational for "n/d", as written by Rational.__str__,
+    or the text unchanged."""
+    try:
+        n, d = text.split('/')
+        return Rational(int(n), int(d))
+    except ValueError:
+        return text
+
+
 def findchar(text, chars, ofs=0):
     '''
     Find a character in set <chars> starting from offset ofs.
@@ -118,7 +128,8 @@ class Equation:
             try:
                 k[2] = Decimal(k[2])
             except Exception:
-                pass
+                # A Rational result is sent as str(Rational), e.g. "1/444"
+                k[2] = parse_rational(k[2])
 
         self.set(k[0], k[1], k[2], XoColor(color_string=k[3]), k[4])
 
@@ -956,7 +967,7 @@ class Calculate(ShareableActivity):
             self.clear_equations()
             for eq_str in value:
                 _logger.debug('receive_message: %s', str(eq_str))
-                self.add_equation(Equation(eqnstr=str(eq_str)), ml=self.ml)
+                self.add_equation(Equation(eqnstr=str(eq_str), ml=self.ml))
 
     def _joined_cb(self, gobj):
         _logger.debug('Requesting synchronization')

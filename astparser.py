@@ -141,8 +141,8 @@ class Helper:
     def get_help(self, topic=None):
         if isinstance(topic, ast.Name):
             topic = topic.id
-        elif isinstance(topic, ast.Str):
-            topic = topic.s
+        elif isinstance(topic, ast.Constant) and type(topic.value) is str:
+            topic = topic.value
         elif type(topic) not in (bytes, str) or \
                 len(topic) == 0:
             return _("Use help(test) for help about 'test',"
@@ -421,8 +421,9 @@ class AstParser:
             if val == self._ARG_STRING:
                 if isinstance(arg, ast.Name):
                     return arg.id
-                elif isinstance(arg, ast.Str):
-                    return arg.s
+                elif (isinstance(arg, ast.Constant) and
+                      type(arg.value) is str):
+                    return arg.value
                 else:
                     logging.error('Unable to resolve special arg %r', arg)
         else:
@@ -490,11 +491,9 @@ class AstParser:
                 msg = str(e)
                 raise ArgumentError(msg)
 
-        elif isinstance(node, ast.Num):
-            return node.n
-
-        elif isinstance(node, ast.Str):
-            return node.s
+        elif (isinstance(node, ast.Constant) and
+              type(node.value) in (int, float, complex, str)):
+            return node.value
 
         elif isinstance(node, ast.Tuple):
             ls = [self._process_node(i, state) for i in node.elts]
@@ -596,21 +595,19 @@ class AstParser:
 
     def _parse_func(self, node, level):
         if isinstance(node, ast.BinOp):
-            if isinstance(node.left, ast.Num) and isinstance(node.right,
-                                                             ast.Num):
+            if (isinstance(node.left, ast.Constant) and
+                    type(node.left.value) in (int, float, complex) and
+                    isinstance(node.right, ast.Constant) and
+                    type(node.right.value) in (int, float, complex)):
                 func = self.BINOP_MAP[type(node.op)]
-                ans = func(node.left.n, node.right.n)
-                ret = ast.Num()
-                ret.n = ans
-                return ret
+                ans = func(node.left.value, node.right.value)
+                return ast.Constant(value=ans)
             else:
                 return None
         elif isinstance(node, ast.Name):
             if node.id in self._namespace:
                 var = self.get_var(node.id)
-                ret = ast.Num()
-                ret.n = var
-                return ret
+                return ast.Constant(value=var)
 
     def parse_symbolic(self, tree):
         '''

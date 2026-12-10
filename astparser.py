@@ -141,7 +141,7 @@ class Helper:
     def get_help(self, topic=None):
         if isinstance(topic, ast.Name):
             topic = topic.id
-        elif isinstance(topic, ast.Constant) and isinstance(topic.value, str):
+        elif isinstance(topic, ast.Constant) and type(topic.value) is str:
             topic = topic.value
         elif type(topic) not in (bytes, str) or \
                 len(topic) == 0:
@@ -421,7 +421,8 @@ class AstParser:
             if val == self._ARG_STRING:
                 if isinstance(arg, ast.Name):
                     return arg.id
-                elif isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                elif (isinstance(arg, ast.Constant) and
+                      type(arg.value) is str):
                     return arg.value
                 else:
                     logging.error('Unable to resolve special arg %r', arg)
@@ -490,7 +491,8 @@ class AstParser:
                 msg = str(e)
                 raise ArgumentError(msg)
 
-        elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float, complex, str)):
+        elif (isinstance(node, ast.Constant) and
+              type(node.value) in (int, float, complex, str)):
             return node.value
 
         elif isinstance(node, ast.Tuple):
@@ -593,12 +595,10 @@ class AstParser:
 
     def _parse_func(self, node, level):
         if isinstance(node, ast.BinOp):
-            if (
-                isinstance(node.left, ast.Constant)
-                and isinstance(node.left.value, (int, float, complex))
-                and isinstance(node.right, ast.Constant)
-                and isinstance(node.right.value, (int, float, complex))
-            ):
+            if (isinstance(node.left, ast.Constant) and
+                    type(node.left.value) in (int, float, complex) and
+                    isinstance(node.right, ast.Constant) and
+                    type(node.right.value) in (int, float, complex)):
                 func = self.BINOP_MAP[type(node.op)]
                 ans = func(node.left.value, node.right.value)
                 return ast.Constant(value=ans)

@@ -227,12 +227,14 @@ class CustomPlot(_PlotBase):
         min_x = min(x_coords)
 
         # X axis
+        # Index step between the middle labels. With fewer points than
+        # labels it is 0, and then there are no middle labels to draw.
         interval = len(val) // (NOL - 1)
         self.plot_line((0.11, 0.89), (0.92, 0.89), "black")
         if max_x != min_x:
-            self.add_text((0.11 + min_x + F * 0, 0.93), format_float(min_x))
+            self.add_text((0.11 + F * 0, 0.93), format_float(min_x))
             plot_index = interval
-            while plot_index <= len(val) - interval:
+            while interval > 0 and plot_index <= len(val) - interval:
                 self.add_text((0.11 + F * abs(x_coords[plot_index] - min_x) /
                                abs(max_x - min_x), 0.93),
                               format_float(x_coords[plot_index]))

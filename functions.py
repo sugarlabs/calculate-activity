@@ -210,7 +210,7 @@ def b10bin(x):
             raise ValueError(_('Number does not look binary.'))
         ret += y * value
         value = value * 2
-        x /= 10
+        x //= 10
 
     return ret
 
